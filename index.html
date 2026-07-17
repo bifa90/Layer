@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <!-- منفذ العرض المحمول: يمنع التكبير باللمس ويضبط ارتفاع الشاشة بأمان -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#8ec6e8" />
+  <meta name="description" content="لعبة مغامرة عالم مفتوح بأسلوب أنمي كيوت - استكشف، اصطد، اركب الخيل" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>جزيرة المغامرة - Adventure Isle</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ===== شاشة التحميل ===== -->
+  <div id="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">🏝️</div>
+      <h1 class="loading-title">جزيرة المغامرة</h1>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+      <p class="loading-text" id="loading-text">جارٍ تحميل العالم...</p>
+    </div>
+  </div>
+
+  <!-- ===== لوحة اللعبة (Canvas) ===== -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===== واجهة المستخدم (HUD) ===== -->
+  <div id="hud" class="hidden">
+    <!-- الخريطة المصغرة (Minimap) -->
+    <canvas id="minimap" width="130" height="130"></canvas>
+
+    <!-- زر إظهار/إخفاء المهام -->
+    <button id="quest-toggle" aria-label="المهام">📜</button>
+
+    <!-- زر تبديل مستوى الكاميرا -->
+    <button id="cam-toggle" aria-label="الكاميرا">📷</button>
+
+    <!-- علامة التصويب (تظهر في وضع القوس) -->
+    <div id="crosshair" class="hidden">
+      <div class="ch-dot"></div>
+      <div class="ch-ring"></div>
+    </div>
+
+    <!-- زر إغلاق القوس (يظهر في وضع القوس) -->
+    <button id="bow-close" class="hidden" aria-label="إغلاق القوس">✕</button>
+
+    <!-- لوحة المهام (Quests) - مخفية افتراضياً -->
+    <div id="quest-panel" class="hidden">
+      <div class="quest-header">📜 المهام <span id="quest-close">✕</span></div>
+      <div id="quest-list"></div>
+    </div>
+
+    <!-- منطقة الكاميرا (سحب للدوران) - النصف الأيمن العلوي -->
+    <div id="camera-zone"></div>
+
+    <!-- معلومات أعلى الشاشة -->
+    <div id="top-bar">
+      <div class="resource-pill" id="res-meat">🍖 <span id="meat-count">0</span></div>
+      <div class="resource-pill" id="res-fish">🐟 <span id="fish-count">0</span></div>
+      <div class="resource-pill" id="res-coin">🪙 <span id="coin-count">50</span></div>
+      <div class="time-pill" id="time-display">☀️ 12:00</div>
+    </div>
+
+    <!-- فقاعة الحوار -->
+    <div id="dialogue-bubble" class="hidden">
+      <div id="dialogue-text"></div>
+      <div id="dialogue-name"></div>
+    </div>
+
+    <!-- إشعار منبثق -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- مؤشر التفاعل -->
+    <div id="interact-hint" class="hidden">
+      <span id="interact-text">تفاعل</span>
+    </div>
+
+    <!-- العصا اليسرى للحركة -->
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div id="joystick-thumb"></div>
+      </div>
+    </div>
+
+    <!-- الأزرار اليمنى -->
+    <div id="action-buttons">
+      <button class="action-btn btn-a" id="btn-jump" aria-label="قفز">
+        <span class="btn-icon">⬆️</span>
+        <span class="btn-label">قفز</span>
+      </button>
+      <button class="action-btn btn-b" id="btn-action" aria-label="تفاعل">
+        <span class="btn-icon">✋</span>
+        <span class="btn-label" id="btn-action-label">تفاعل</span>
+      </button>
+      <button class="action-btn btn-c" id="btn-hunt" aria-label="صيد">
+        <span class="btn-icon">🏹</span>
+        <span class="btn-label" id="btn-hunt-label">صيد</span>
+      </button>
+    </div>
+
+    <!-- زر القائمة -->
+    <button id="menu-btn" aria-label="القائمة">☰</button>
+
+    <!-- قائمة الإيقاف -->
+    <div id="pause-menu" class="hidden">
+      <div class="menu-panel">
+        <h2>القائمة</h2>
+        <div class="menu-stats">
+          <div>اللحوم: <span id="menu-meat">0</span></div>
+          <div>الأسماك: <span id="menu-fish">0</span></div>
+          <div>العملات: <span id="menu-coin">0</span></div>
+        </div>
+        <!-- خيارات الصوت -->
+        <div class="audio-options">
+          <label class="audio-toggle">
+            <input type="checkbox" id="opt-music" checked>
+            <span>🎵 الموسيقى</span>
+          </label>
+          <label class="audio-toggle">
+            <input type="checkbox" id="opt-ambient" checked>
+            <span>🍃 الأصوات الطبيعية</span>
+          </label>
+        </div>
+        <button class="menu-option" id="menu-resume">متابعة اللعب</button>
+        <button class="menu-option" id="menu-shop">المتجر 🏪</button>
+        <button class="menu-option" id="menu-travel">الانتقال السريع 🗺️</button>
+        <button class="menu-option" id="menu-save">حفظ الآن</button>
+        <button class="menu-option" id="menu-reset">إعادة تعيين</button>
+        <p class="menu-hint">يتم الحفظ التلقائي كل دقيقة</p>
+      </div>
+    </div>
+
+    <!-- نافذة الانتقال السريع -->
+    <div id="travel-menu" class="hidden">
+      <div class="menu-panel">
+        <h2>🗺️ الانتقال السريع</h2>
+        <p class="menu-hint">عرف المعالم أولاً لتنتقل إليها</p>
+        <div id="travel-list"></div>
+        <button class="menu-option" id="travel-close">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- نافذة المتجر -->
+    <div id="shop-menu" class="hidden">
+      <div class="menu-panel">
+        <h2>🏪 متجر القرية</h2>
+        <div class="shop-items">
+          <div class="shop-item">
+            <span>🍖 بيع لحوم (×5)</span>
+            <button class="shop-btn" data-sell="meat">+10 🪙</button>
+          </div>
+          <div class="shop-item">
+            <span>🐟 بيع أسماك (×5)</span>
+            <button class="shop-btn" data-sell="fish">+15 🪙</button>
+          </div>
+          <div class="shop-item">
+            <span>🍖 شراء لحوم</span>
+            <button class="shop-btn" data-buy="meat">-5 🪙</button>
+          </div>
+        </div>
+        <button class="menu-option" id="shop-close">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- مؤشر الصيد -->
+    <div id="fishing-minigame" class="hidden">
+      <div class="fish-bar-wrap">
+        <div class="fish-bar-track">
+          <div id="fish-marker"></div>
+          <div id="fish-target"></div>
+        </div>
+        <p>انقر بسرعة لتعبئة الشريط!</p>
+        <div class="fish-progress"><div id="fish-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== تحميل اللعبة عبر ES Modules ===== -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/three.module.min.js",
+      "three/addons/": "./js/addons/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+
+  <!-- ===== تسجيل Service Worker للعمل دون اتصال ===== -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((e) => {
+          console.warn('تعذر تسجيل Service Worker:', e);
+        });
+      });
+    }
+    // منع قائمة السياق والتحديد على الجوال لتجربة تطبيقية
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('selectstart', e => e.preventDefault());
+  </script>
+</body>
+</html>
