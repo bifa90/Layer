@@ -2,208 +2,257 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <!-- منفذ العرض المحمول: يمنع التكبير باللمس ويضبط ارتفاع الشاشة بأمان -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#8ec6e8" />
-  <meta name="description" content="لعبة مغامرة عالم مفتوح بأسلوب أنمي كيوت - استكشف، اصطد، اركب الخيل" />
+  <meta name="theme-color" content="#2c251e" />
+  <meta name="description" content="تطبيق شطرنج متكامل 5 أوضاع مع تحليل نقلات بأسلوب Chess.com وتطوير مجاني دون اتصال" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>جزيرة المغامرة - Adventure Isle</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>الشطرنج الاحترافي - Layer Chess</title>
 
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- ===== شاشة التحميل ===== -->
-  <div id="loading-screen">
-    <div class="loading-content">
-      <div class="loading-logo">🏝️</div>
-      <h1 class="loading-title">جزيرة المغامرة</h1>
-      <div class="loading-bar-wrap">
-        <div class="loading-bar" id="loading-bar"></div>
+<body class="theme-wood">
+
+  <!-- ===== الهيدر العلوي وشريط الأوضاع ===== -->
+  <header class="app-header">
+    <div class="logo-title">
+      <span>♟️</span>
+      <span>الشطرنج الاحترافي</span>
+    </div>
+
+    <nav class="mode-selector">
+      <button class="mode-btn active" data-mode="classic">الوضع الكلاسيكي</button>
+      <button class="mode-btn" data-mode="rapid">الوضع السريع</button>
+      <button class="mode-btn" data-mode="crazy">الوضع المجنون</button>
+      <button class="mode-btn" data-mode="manual">الوضع اليدوي</button>
+      <button class="mode-btn" data-mode="puzzles">وضع الألغاز</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-theme" title="تغيير المظهر">🎨</button>
+    </div>
+  </header>
+
+  <!-- ===== المنطقة الرئيسية ===== -->
+  <main class="main-wrapper">
+
+    <!-- شريط التقييم المباشر -->
+    <div class="eval-bar-container" title="شريط تقييم المباراة">
+      <div class="eval-bar-fill" id="eval-bar-fill"></div>
+      <div class="eval-text" id="eval-text">0.0</div>
+    </div>
+
+    <!-- قسم الرقعة واللاعبين -->
+    <section class="board-section">
+
+      <!-- بطاقة الخصم (الأسود) -->
+      <div class="player-card">
+        <div class="player-info">
+          <div class="player-avatar">♚</div>
+          <div>
+            <div class="player-name">الأسود</div>
+            <div class="captured-pieces" id="captured-white"></div>
+          </div>
+        </div>
+        <div class="digital-clock" id="clock-black">02:00:00</div>
       </div>
-      <p class="loading-text" id="loading-text">جارٍ تحميل العالم...</p>
+
+      <!-- رقعة الشطرنج Grid -->
+      <div class="chess-board" id="chess-board"></div>
+
+      <!-- بطاقة اللاعب (الأبيض) -->
+      <div class="player-card">
+        <div class="player-info">
+          <div class="player-avatar">♔</div>
+          <div>
+            <div class="player-name">الأبيض</div>
+            <div class="captured-pieces" id="captured-black"></div>
+          </div>
+        </div>
+        <div class="digital-clock" id="clock-white">02:00:00</div>
+      </div>
+
+    </section>
+
+    <!-- الشريط الجانبي للتحكم والسجل -->
+    <aside class="side-panel">
+
+      <!-- لوحة التحكم بالوضع المجنون -->
+      <div class="panel-card crazy-controls hidden" id="crazy-panel">
+        <div class="card-title">
+          <span>⚡ الوضع المجنون</span>
+          <span class="crazy-badge">3 نقلات متوفرة</span>
+        </div>
+        <select class="crazy-select" id="crazy-select">
+          <option value="">اختر نوع النقلة المجنونة...</option>
+          <option value="superPiece">1. تحريك قطعة بأي طريقة (وزير/حصان)</option>
+          <option value="outerStep">2. الخروج خارج اللوحة (رقعة 10×10)</option>
+          <option value="doubleMove">3. تنفيذ نقلتين متتاليتين</option>
+          <option value="revive">4. إحياء قطعة مأسورة</option>
+          <option value="moveOpponent">5. تحريك قطعة الخصم</option>
+          <option value="captureFriendly">6. أكل قطعة صالحة من نفس اللون</option>
+        </select>
+      </div>
+
+      <!-- لوحة الوضع اليدوي (تجهيز الرقعة) -->
+      <div class="panel-card hidden" id="manual-panel">
+        <div class="card-title">🎨 إعداد الرقعة اليدوي</div>
+        <div class="piece-palette">
+          <div class="palette-item" data-piece="wP">♟</div>
+          <div class="palette-item" data-piece="wN">♞</div>
+          <div class="palette-item" data-piece="wB">♝</div>
+          <div class="palette-item" data-piece="wR">♜</div>
+          <div class="palette-item" data-piece="wQ">♛</div>
+          <div class="palette-item" data-piece="wK">♚</div>
+          <div class="palette-item" data-piece="bP">♙</div>
+          <div class="palette-item" data-piece="bN">♘</div>
+          <div class="palette-item" data-piece="bB">♗</div>
+          <div class="palette-item" data-piece="bR">♖</div>
+          <div class="palette-item" data-piece="bQ">♕</div>
+          <div class="palette-item" data-piece="bK">♔</div>
+          <div class="palette-item" data-piece="eraser">🧹</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="action-btn" id="btn-manual-start" style="flex:1;">بدء اللعب</button>
+          <button class="action-btn secondary" id="btn-manual-clear" style="flex:1;">مسح الرقعة</button>
+        </div>
+      </div>
+
+      <!-- لوحة وضع الألغاز -->
+      <div class="panel-card hidden" id="puzzle-panel">
+        <div class="card-title">🧩 وضع الألغاز (250 لغز)</div>
+        <select class="crazy-select" id="puzzle-level-select" style="margin-bottom:8px;">
+          <option value="1">المستوى 1: مبتدئ (1-50)</option>
+          <option value="2">المستوى 2: سهل (51-100)</option>
+          <option value="3">المستوى 3: متوسط (101-150)</option>
+          <option value="4">المستوى 4: متقدم (151-200)</option>
+          <option value="5">المستوى 5: خبير (201-250)</option>
+        </select>
+        <h4 id="puzzle-level-title" style="color:var(--accent-color); margin-bottom:4px;">المستوى 1</h4>
+        <h3 id="puzzle-title" style="margin-bottom:6px; font-size:1rem;">عنوان اللغز</h3>
+        <p id="puzzle-hint-text" style="font-size:0.85rem; opacity:0.8; margin-bottom:10px;">التلميح يسجل هنا</p>
+      </div>
+
+      <!-- إعدادات اللعب والذكاء الاصطناعي -->
+      <div class="panel-card">
+        <div class="card-title">⚙️ خيارات المبارة</div>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:0.9rem;">
+          <label>الخصم:
+            <select id="play-opponent-select" class="crazy-select" style="margin-top:2px;">
+              <option value="pvp">لاعب ضد لاعب (محلي)</option>
+              <option value="ai">لاعب ضد الحاسوب (AI)</option>
+            </select>
+          </label>
+          <label>مستوى الحاسوب (1 - 10):
+            <select id="ai-level-select" class="crazy-select" style="margin-top:2px;">
+              <option value="1">مستوى 1 - مبتدئ جداً</option>
+              <option value="2">مستوى 2 - مبتدئ</option>
+              <option value="3" selected>مستوى 3 - عادي</option>
+              <option value="4">مستوى 4 - متوسط</option>
+              <option value="5">مستوى 5 - جيد</option>
+              <option value="6">مستوى 6 - قوي</option>
+              <option value="7">مستوى 7 - متقدم</option>
+              <option value="8">مستوى 8 - خبير</option>
+              <option value="9">مستوى 9 - محترف</option>
+              <option value="10">مستوى 10 - استاد دولي</option>
+            </select>
+          </label>
+          <label>وضع التحليل:
+            <select id="analysis-option-select" class="crazy-select" style="margin-top:2px;">
+              <option value="live">أثناء اللعب (مباشر)</option>
+              <option value="post">بعد المباراة فقط</option>
+              <option value="none">بدون تحليل</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- سجل النقلات والتحليل -->
+      <div class="panel-card" style="flex:1;">
+        <div class="card-title">📜 سجل النقلات</div>
+        <div class="move-history-list" id="move-history-list"></div>
+        <div class="history-nav">
+          <button class="action-btn secondary" id="btn-first">|&lt;</button>
+          <button class="action-btn secondary" id="btn-prev">&lt;</button>
+          <button class="action-btn secondary" id="btn-next">&gt;</button>
+          <button class="action-btn secondary" id="btn-last">&gt;|</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button class="action-btn" id="btn-review" style="flex:1;">📊 تحليل المباراة</button>
+          <button class="action-btn secondary" id="btn-export-pgn" style="flex:1;">💾 تصدير PGN</button>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- ===== نافذة تحليلات المباراة بعد النهاية ===== -->
+  <div class="modal-overlay hidden" id="review-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📊 تقرير تحليلي للمباراة (Chess.com Style)</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <p style="font-size:0.9rem; opacity:0.8;">رسم بياني لتغير التقييم السنتيبوث ومستوى التفوق طوال الأدوار:</p>
+      <canvas id="review-canvas" width="500" height="160"></canvas>
+      <div class="class-stats-grid">
+        <div class="stat-box" style="border-right:3px solid #1abc9c;">
+          <div>نقلة مذهلة !!</div>
+          <div class="stat-value" id="stat-brilliant">0</div>
+        </div>
+        <div class="stat-box" style="border-right:3px solid #2ecc71;">
+          <div>رائعة !</div>
+          <div class="stat-value" id="stat-great">0</div>
+        </div>
+        <div class="stat-box" style="border-right:3px solid #9b59b6;">
+          <div>أفضل نقلة ⭐</div>
+          <div class="stat-value" id="stat-best">0</div>
+        </div>
+        <div class="stat-box" style="border-right:3px solid #e67e22;">
+          <div>خطأ بسيط ?!</div>
+          <div class="stat-value" id="stat-inaccuracy">0</div>
+        </div>
+        <div class="stat-box" style="border-right:3px solid #c0392b;">
+          <div>خطأ فادح ??</div>
+          <div class="stat-value" id="stat-blunder">0</div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ===== لوحة اللعبة (Canvas) ===== -->
-  <canvas id="game-canvas"></canvas>
-
-  <!-- ===== واجهة المستخدم (HUD) ===== -->
-  <div id="hud" class="hidden">
-    <!-- الخريطة المصغرة (Minimap) -->
-    <canvas id="minimap" width="130" height="130"></canvas>
-
-    <!-- زر إظهار/إخفاء المهام -->
-    <button id="quest-toggle" aria-label="المهام">📜</button>
-
-    <!-- زر تبديل مستوى الكاميرا -->
-    <button id="cam-toggle" aria-label="الكاميرا">📷</button>
-
-    <!-- علامة التصويب (تظهر في وضع القوس) -->
-    <div id="crosshair" class="hidden">
-      <div class="ch-dot"></div>
-      <div class="ch-ring"></div>
-    </div>
-
-    <!-- زر إغلاق القوس (يظهر في وضع القوس) -->
-    <button id="bow-close" class="hidden" aria-label="إغلاق القوس">✕</button>
-
-    <!-- لوحة المهام (Quests) - مخفية افتراضياً -->
-    <div id="quest-panel" class="hidden">
-      <div class="quest-header">📜 المهام <span id="quest-close">✕</span></div>
-      <div id="quest-list"></div>
-    </div>
-
-    <!-- منطقة الكاميرا (سحب للدوران) - النصف الأيمن العلوي -->
-    <div id="camera-zone"></div>
-
-    <!-- معلومات أعلى الشاشة -->
-    <div id="top-bar">
-      <div class="resource-pill" id="res-meat">🍖 <span id="meat-count">0</span></div>
-      <div class="resource-pill" id="res-fish">🐟 <span id="fish-count">0</span></div>
-      <div class="resource-pill" id="res-coin">🪙 <span id="coin-count">50</span></div>
-      <div class="time-pill" id="time-display">☀️ 12:00</div>
-    </div>
-
-    <!-- فقاعة الحوار -->
-    <div id="dialogue-bubble" class="hidden">
-      <div id="dialogue-text"></div>
-      <div id="dialogue-name"></div>
-    </div>
-
-    <!-- إشعار منبثق -->
-    <div id="toast" class="hidden"></div>
-
-    <!-- مؤشر التفاعل -->
-    <div id="interact-hint" class="hidden">
-      <span id="interact-text">تفاعل</span>
-    </div>
-
-    <!-- العصا اليسرى للحركة -->
-    <div id="joystick-zone">
-      <div id="joystick-base">
-        <div id="joystick-thumb"></div>
+  <!-- ===== نافذة اختيار المظهر ===== -->
+  <div class="modal-overlay hidden" id="theme-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🎨 اختر مظهر اللعبة</h2>
+        <button class="close-modal">&times;</button>
       </div>
-    </div>
-
-    <!-- الأزرار اليمنى -->
-    <div id="action-buttons">
-      <button class="action-btn btn-a" id="btn-jump" aria-label="قفز">
-        <span class="btn-icon">⬆️</span>
-        <span class="btn-label">قفز</span>
-      </button>
-      <button class="action-btn btn-b" id="btn-action" aria-label="تفاعل">
-        <span class="btn-icon">✋</span>
-        <span class="btn-label" id="btn-action-label">تفاعل</span>
-      </button>
-      <button class="action-btn btn-c" id="btn-hunt" aria-label="صيد">
-        <span class="btn-icon">🏹</span>
-        <span class="btn-label" id="btn-hunt-label">صيد</span>
-      </button>
-    </div>
-
-    <!-- زر القائمة -->
-    <button id="menu-btn" aria-label="القائمة">☰</button>
-
-    <!-- قائمة الإيقاف -->
-    <div id="pause-menu" class="hidden">
-      <div class="menu-panel">
-        <h2>القائمة</h2>
-        <div class="menu-stats">
-          <div>اللحوم: <span id="menu-meat">0</span></div>
-          <div>الأسماك: <span id="menu-fish">0</span></div>
-          <div>العملات: <span id="menu-coin">0</span></div>
-        </div>
-        <!-- خيارات الصوت -->
-        <div class="audio-options">
-          <label class="audio-toggle">
-            <input type="checkbox" id="opt-music" checked>
-            <span>🎵 الموسيقى</span>
-          </label>
-          <label class="audio-toggle">
-            <input type="checkbox" id="opt-ambient" checked>
-            <span>🍃 الأصوات الطبيعية</span>
-          </label>
-        </div>
-        <button class="menu-option" id="menu-resume">متابعة اللعب</button>
-        <button class="menu-option" id="menu-shop">المتجر 🏪</button>
-        <button class="menu-option" id="menu-travel">الانتقال السريع 🗺️</button>
-        <button class="menu-option" id="menu-save">حفظ الآن</button>
-        <button class="menu-option" id="menu-reset">إعادة تعيين</button>
-        <p class="menu-hint">يتم الحفظ التلقائي كل دقيقة</p>
-      </div>
-    </div>
-
-    <!-- نافذة الانتقال السريع -->
-    <div id="travel-menu" class="hidden">
-      <div class="menu-panel">
-        <h2>🗺️ الانتقال السريع</h2>
-        <p class="menu-hint">عرف المعالم أولاً لتنتقل إليها</p>
-        <div id="travel-list"></div>
-        <button class="menu-option" id="travel-close">إغلاق</button>
-      </div>
-    </div>
-
-    <!-- نافذة المتجر -->
-    <div id="shop-menu" class="hidden">
-      <div class="menu-panel">
-        <h2>🏪 متجر القرية</h2>
-        <div class="shop-items">
-          <div class="shop-item">
-            <span>🍖 بيع لحوم (×5)</span>
-            <button class="shop-btn" data-sell="meat">+10 🪙</button>
-          </div>
-          <div class="shop-item">
-            <span>🐟 بيع أسماك (×5)</span>
-            <button class="shop-btn" data-sell="fish">+15 🪙</button>
-          </div>
-          <div class="shop-item">
-            <span>🍖 شراء لحوم</span>
-            <button class="shop-btn" data-buy="meat">-5 🪙</button>
-          </div>
-        </div>
-        <button class="menu-option" id="shop-close">إغلاق</button>
-      </div>
-    </div>
-
-    <!-- مؤشر الصيد -->
-    <div id="fishing-minigame" class="hidden">
-      <div class="fish-bar-wrap">
-        <div class="fish-bar-track">
-          <div id="fish-marker"></div>
-          <div id="fish-target"></div>
-        </div>
-        <p>انقر بسرعة لتعبئة الشريط!</p>
-        <div class="fish-progress"><div id="fish-fill"></div></div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+        <button class="action-btn secondary" onclick="document.body.className='theme-wood'; localStorage.setItem('chess_theme','wood');">🪵 خشب كلاسيكي</button>
+        <button class="action-btn secondary" onclick="document.body.className='theme-dark'; localStorage.setItem('chess_theme','dark');">🌙 أسود داكن</button>
+        <button class="action-btn secondary" onclick="document.body.className='theme-blue'; localStorage.setItem('chess_theme','blue');">🌌 أزرق ليلي</button>
+        <button class="action-btn secondary" onclick="document.body.className='theme-high-contrast'; localStorage.setItem('chess_theme','high-contrast');">⚡ عالي التباين</button>
       </div>
     </div>
   </div>
 
-  <!-- ===== تحميل اللعبة عبر ES Modules ===== -->
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./js/three.module.min.js",
-      "three/addons/": "./js/addons/"
-    }
-  }
-  </script>
-  <script type="module" src="js/main.js"></script>
+  <!-- ===== تحميل ملفات السكريبت المضمنة ===== -->
+  <script src="assets/pieces.js"></script>
+  <script src="assets/sound.js"></script>
+  <script src="engine/chess-engine.js"></script>
+  <script src="engine/puzzles-data.js"></script>
+  <script src="app.js"></script>
 
-  <!-- ===== تسجيل Service Worker للعمل دون اتصال ===== -->
+  <!-- ===== تسجيل Service Worker للتشغيل أوفلاين ===== -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js').catch((e) => {
-          console.warn('تعذر تسجيل Service Worker:', e);
-        });
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
       });
     }
-    // منع قائمة السياق والتحديد على الجوال لتجربة تطبيقية
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    document.addEventListener('selectstart', e => e.preventDefault());
   </script>
 </body>
 </html>
