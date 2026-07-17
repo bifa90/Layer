@@ -1,28 +1,21 @@
 {
-  "name": "جزيرة المغامرة - Adventure Isle",
-  "short_name": "جزيرة المغامرة",
-  "description": "لعبة مغامرة عالم مفتوح بأسلوب أنمي كيوت - استكشف، اصطد، اركب الخيل",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "fullscreen",
-  "orientation": "any",
-  "background_color": "#8ec6e8",
-  "theme_color": "#8ec6e8",
-  "lang": "ar",
-  "dir": "rtl",
+  "short_name": "الشطرنج",
+  "name": "الشطرنج الاحترافي - Layer Chess",
   "icons": [
     {
-      "src": "assets/textures/icon-192.png",
-      "sizes": "192x192",
+      "src": "assets/icon-192.png",
       "type": "image/png",
-      "purpose": "any maskable"
+      "sizes": "192x192"
     },
     {
-      "src": "assets/textures/icon-512.png",
-      "sizes": "512x512",
+      "src": "assets/icon-512.png",
       "type": "image/png",
-      "purpose": "any maskable"
+      "sizes": "512x512"
     }
   ],
-  "categories": ["games", "entertainment"]
+  "start_url": "./index.html",
+  "background_color": "#2c251e",
+  "theme_color": "#2c251e",
+  "display": "standalone",
+  "orientation": "portrait"
 }
